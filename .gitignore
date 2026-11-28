@@ -1,0 +1,16 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Optional local dev / test tooling (never required to run the game)
+node_modules/
+npm-debug.log*
+playwright-report/
+test-results/
+lighthouse-*.json
+lighthouse-*.html
