@@ -1,115 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <title>Rock-paper-scissors</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rock Paper Scissors — Classic Arcade Web Game</title>
+  <meta name="description" content="Play Luke's Rock Paper Scissors web game on phones, tablets, laptops, and desktops with touch, mouse, or keyboard. Accessible, offline-ready, with score and streak tracking.">
 
-    <style>
-        *{
-            background: skyblue;
-            font-family: 'Press Start 2P', system-ui;
-            padding: 20px;
-        }
-        .introduction {
-            color: green;
-            text-decoration: underline;
-        }
-        .about {
-            color: red;
-        }
-        .final-score {
-            font-family: 'Press Start 2P', system-ui;
-            font-size: 20px;
-            color:blueviolet;
-        }
-    </style>
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090d16">
+
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rock Paper Scissors — Classic Arcade Web Game">
+  <meta property="og:description" content="Fast, accessible Rock Paper Scissors web game for touch, mouse, and keyboard — playable offline.">
+  <meta property="og:url" content="https://lcarlxx.github.io/Rock-Paper-Scissors/">
+  <meta property="og:image" content="https://lcarlxx.github.io/Rock-Paper-Scissors/icons/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rock Paper Scissors Arcade Web Game preview card">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rock Paper Scissors — Classic Arcade Web Game">
+  <meta name="twitter:description" content="Fast, accessible Rock Paper Scissors web game for touch, mouse, and keyboard — playable offline.">
+  <meta name="twitter:image" content="https://lcarlxx.github.io/Rock-Paper-Scissors/icons/og-card.png">
+  <meta name="twitter:image:alt" content="Rock Paper Scissors Arcade Web Game preview card">
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-    
-    <marquee>
-        <div class = "introduction">
-            Welcome to Luke's Rock Paper Scissors Game!
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand">
+        <p class="eyebrow">Luke's Arcade</p>
+        <h1 class="site-title">Rock Paper Scissors</h1>
+      </div>
+
+      <div class="toolbar" role="group" aria-label="Game preferences">
+        <button
+          type="button"
+          id="themeToggle"
+          class="icon-btn"
+          aria-label="Theme: System (activate for Light)"
+          title="Theme: System (activate for Light)"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="soundToggle"
+          class="icon-btn"
+          aria-pressed="false"
+          aria-label="Sound effects: Off"
+          title="Sound effects: Off"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="hapticsToggle"
+          class="icon-btn"
+          aria-pressed="true"
+          aria-label="Haptic vibration: On"
+          title="Haptic vibration: On"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="4" width="10" height="16" rx="2"></rect>
+            <path d="M3 8v8"></path>
+            <path d="M21 8v8"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-card" id="mainContent">
+      <section class="scoreboard" id="scoreboard" aria-labelledby="scoreboardHeading">
+        <h2 id="scoreboardHeading" class="sr-only">Scoreboard</h2>
+
+        <div class="score-tile">
+          <span class="score-label">You</span>
+          <span class="score-value" id="playerScore">0</span>
+          <span class="score-sub">Player</span>
         </div>
-    </marquee>
 
-    <div class = "about">
-        Made fully in HTML, CSS and JS.
-    </div>
+        <div class="score-tile">
+          <span class="score-label">Streak</span>
+          <span class="score-value" id="streakScore">0</span>
+          <span class="score-sub" id="bestStreak">Best: 0</span>
+        </div>
 
-    <div class = "final-score" id="finalScore"></div>
+        <div class="score-tile">
+          <span class="score-label">Computer</span>
+          <span class="score-value" id="computerScore">0</span>
+          <span class="score-sub">CPU</span>
+        </div>
+      </section>
 
-    <script>
-        function getComputerChoice() {
-            let computerChoice = Math.random();
+      <section class="result-panel" id="resultPanel" data-outcome="idle" aria-labelledby="resultHeading">
+        <h2 id="resultHeading" class="sr-only">Round Result</h2>
+        <div class="result-header">
+          <span class="outcome-badge" id="outcomeBadge">★ Ready</span>
+          <p class="result-title" id="resultTitle">Pick a move to start playing!</p>
+        </div>
+        <p class="result-detail" id="resultDetail">Choose Rock, Paper, or Scissors below to play a round.</p>
+      </section>
 
-            if (computerChoice < 0.33) {
-                return "rock";
-            } else if (computerChoice < 0.66) {
-                return "paper";
-            } else {
-                return "scissors";
-            }
-        }
+      <section class="choices-section" aria-labelledby="choicesHeading">
+        <h2 id="choicesHeading" class="section-prompt">Choose your move</h2>
 
-        function playRound(playerSelection, computerChoice) {
-            if (typeof playerSelection === "string") {
-                playerSelection = playerSelection.toLowerCase();
-                computerChoice = computerChoice.toLowerCase();
+        <div class="choices-grid" role="group" aria-label="Player move choices">
+          <button type="button" class="choice-btn" data-move="rock" aria-pressed="false">
+            <svg class="choice-icon" width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 28c0-9 6-16 14-16 7 0 13 5 14 12 3 1 5 4 5 8 0 5-4 9-9 9H16c-4 0-7-3-7-7v-6z" fill="currentColor" fill-opacity="0.16"></path>
+              <path d="M12 28c0-9 6-16 14-16 7 0 13 5 14 12 3 1 5 4 5 8 0 5-4 9-9 9H16c-4 0-7-3-7-7v-6z"></path>
+              <path d="M19 23l5-3M27 29l6-2"></path>
+            </svg>
+            <span class="choice-label">Rock</span>
+            <kbd class="kbd-hint" aria-hidden="true">R</kbd>
+          </button>
 
-                if (
-                    (playerSelection === "rock" && computerChoice === "paper") ||
-                    (playerSelection === "paper" && computerChoice === "scissors") ||
-                    (playerSelection === "scissors" && computerChoice === "rock")
-                ) {
-                    return "Computer wins :(";
-                } else if (
-                    (playerSelection === "paper" && computerChoice === "rock") ||
-                    (playerSelection === "scissors" && computerChoice === "paper") ||
-                    (playerSelection === "rock" && computerChoice === "scissors")
-                ) {
-                    return "You win!";
-                } else {
-                    return "It's a draw!";
-                }
-            } else {
-                alert("Not a string.");
-            }
-        }
+          <button type="button" class="choice-btn" data-move="paper" aria-pressed="false">
+            <svg class="choice-icon" width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="11" y="7" width="26" height="34" rx="4" fill="currentColor" fill-opacity="0.16"></rect>
+              <path d="M17 16h14M17 24h14M17 32h9"></path>
+            </svg>
+            <span class="choice-label">Paper</span>
+            <kbd class="kbd-hint" aria-hidden="true">P</kbd>
+          </button>
 
-        function game() {
-            let playerPoint = 0;
-            let computerPoint = 0;
-            let continueGame = true;
+          <button type="button" class="choice-btn" data-move="scissors" aria-pressed="false">
+            <svg class="choice-icon" width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="16" cy="34" r="6" fill="currentColor" fill-opacity="0.16"></circle>
+              <circle cx="32" cy="34" r="6" fill="currentColor" fill-opacity="0.16"></circle>
+              <path d="M20 29L35 10M28 29L13 10"></path>
+            </svg>
+            <span class="choice-label">Scissors</span>
+            <kbd class="kbd-hint" aria-hidden="true">S</kbd>
+          </button>
+        </div>
+      </section>
 
-            while (continueGame) {
-                let playerSelection = prompt("Choose: Rock, Paper, or Scissors");
-                let computerChoice = getComputerChoice();
+      <div class="actions-bar">
+        <p class="meta-stats">
+          <span>Rounds: <strong id="roundCount">0</strong></span>
+          <span>Draws: <strong id="drawScore">0</strong></span>
+        </p>
 
-                let result = playRound(playerSelection, computerChoice);
+        <button type="button" class="reset-btn" id="resetBtn">
+          <span>Reset score</span>
+          <kbd class="kbd-hint" aria-hidden="true">N</kbd>
+        </button>
+      </div>
 
-                if (result === "Computer wins :(") {
-                    computerPoint += 1;
-                } else if (result === "You win!") {
-                    playerPoint += 1;
-                }
+      <div id="liveAnnouncer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+  </div>
 
-                let points = "Player (You): " + playerPoint + " & " + "Computer: " + computerPoint;
-
-                alert(result);
-                alert(points);
-
-                continueGame = confirm("Do you want to play another round?");
-            }
-
-            let finalScore = "Final Points: \n\n Player (You): " + playerPoint + " \n" + "Computer: " + computerPoint;
-            document.getElementById("finalScore").innerText = finalScore;
-        }
-
-        game();
-    </script>
+  <footer class="site-footer">
+    <p>Luke's Rock Paper Scissors · Made in plain HTML, CSS &amp; JS</p>
+  </footer>
 </body>
 </html>
