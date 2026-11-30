@@ -1,13 +1,13 @@
 {
-  "name": "Rock Paper Scissors — Luke's Arcade",
-  "short_name": "RPS Arcade",
-  "description": "Fast, accessible Rock Paper Scissors web game for touch, mouse, and keyboard — playable offline.",
+  "name": "Rock Paper Scissors",
+  "short_name": "RPS",
+  "description": "Tactile Rock Paper Scissors match table for touch, mouse, and keyboard — playable offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#161513",
+  "theme_color": "#f7f4ee",
   "categories": ["games", "entertainment"],
   "icons": [
     {

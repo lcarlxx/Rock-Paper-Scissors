@@ -1,7 +1,7 @@
 /**
- * Rock Paper Scissors — Game Logic, Persistence & Accessible UI Controller
- * Preserves original game rules, probabilities, and scoring while adding
- * responsive touch/mouse/keyboard controls, localStorage state, and feedback.
+ * Rock Paper Scissors — Match Logic, Persistence & Tabletop UI Controller
+ * Preserves original game rules, move probabilities, and scoring while
+ * providing calm, responsive touch, mouse, and keyboard play.
  */
 (() => {
   'use strict';
@@ -12,11 +12,6 @@
     rock: 'Rock',
     paper: 'Paper',
     scissors: 'Scissors',
-  });
-  const MOVE_ICONS = Object.freeze({
-    rock: '🪨',
-    paper: '📄',
-    scissors: '✂️',
   });
 
   /* ------------------------------------------------------------------------
@@ -36,7 +31,7 @@
 
   function playRound(playerSelection, computerChoice) {
     if (typeof playerSelection !== 'string' || typeof computerChoice !== 'string') {
-      return { outcome: 'invalid', message: 'Choose Rock, Paper, or Scissors.' };
+      return { outcome: 'invalid', message: 'Pick Rock, Paper, or Scissors' };
     }
 
     const player = playerSelection.toLowerCase();
@@ -47,30 +42,30 @@
       (player === 'paper' && computer === 'scissors') ||
       (player === 'scissors' && computer === 'rock')
     ) {
-      return { outcome: 'lose', message: 'Computer wins :(' };
+      return { outcome: 'lose', message: 'Computer wins' };
     } else if (
       (player === 'paper' && computer === 'rock') ||
       (player === 'scissors' && computer === 'paper') ||
       (player === 'rock' && computer === 'scissors')
     ) {
-      return { outcome: 'win', message: 'You win!' };
+      return { outcome: 'win', message: 'You win' };
     } else {
-      return { outcome: 'draw', message: "It's a draw!" };
+      return { outcome: 'draw', message: 'Draw' };
     }
   }
 
-  function describeRule(player, computer, outcome) {
+  function describeMatchup(player, computer, outcome) {
     if (outcome === 'draw') {
-      return `Both chose ${MOVE_LABELS[player]}. No points awarded.`;
+      return `Both threw ${MOVE_LABELS[player]}`;
     }
     const winner = outcome === 'win' ? player : computer;
     const loser = outcome === 'win' ? computer : player;
-    const verbs = {
+    const phrases = {
       'rock:scissors': 'Rock crushes Scissors',
       'paper:rock': 'Paper covers Rock',
       'scissors:paper': 'Scissors cuts Paper',
     };
-    return `${verbs[`${winner}:${loser}`]}.`;
+    return `${phrases[`${winner}:${loser}`]} · ${MOVE_LABELS[player]} vs ${MOVE_LABELS[computer]}`;
   }
 
   /* ------------------------------------------------------------------------
@@ -86,7 +81,7 @@
     lastPlayerMove: null,
     lastComputerMove: null,
     lastOutcome: 'idle',
-    lastMessage: 'Pick a move to start playing!',
+    lastMessage: 'Pick a hand to begin',
     theme: 'auto', // 'auto' | 'light' | 'dark'
     sound: false,
     haptics: true,
@@ -132,12 +127,12 @@
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
-      // Ignore quota / private browsing restrictions safely
+      // Ignore storage quota or private-mode restrictions
     }
   }
 
   /* ------------------------------------------------------------------------
-   * 3. Optional Haptics & Lightweight Synthesized Audio Feedback
+   * 3. Optional Tactile Haptics & Synthesized Audio
    * ------------------------------------------------------------------------ */
   let audioCtx = null;
 
@@ -147,9 +142,9 @@
     }
     try {
       if (outcome === 'win') {
-        navigator.vibrate([14, 28, 18]);
+        navigator.vibrate([12, 24, 16]);
       } else if (outcome === 'lose') {
-        navigator.vibrate(20);
+        navigator.vibrate(18);
       } else {
         navigator.vibrate(10);
       }
@@ -176,35 +171,35 @@
       osc.type = 'triangle';
 
       if (outcome === 'win') {
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.07);
+        osc.frequency.setValueAtTime(493.88, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.065);
       } else if (outcome === 'lose') {
         osc.frequency.setValueAtTime(329.63, now);
-        osc.frequency.setValueAtTime(246.94, now + 0.08);
+        osc.frequency.setValueAtTime(246.94, now + 0.075);
       } else {
-        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(415.3, now);
       }
 
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      gain.gain.setValueAtTime(0.055, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
 
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.17);
+      osc.stop(now + 0.16);
     } catch {
-      // Audio playback blocked or unsupported
+      // Ignore audio restrictions
     }
   }
 
   /* ------------------------------------------------------------------------
-   * 4. Cached DOM References & Rendering
+   * 4. Cached DOM References & View Updates
    * ------------------------------------------------------------------------ */
   const state = loadState();
+  let popoverCloseTimer = null;
 
   const dom = {
     root: document.documentElement,
-    app: document.querySelector('.app-shell'),
     playerScore: document.getElementById('playerScore'),
     computerScore: document.getElementById('computerScore'),
     streakScore: document.getElementById('streakScore'),
@@ -212,26 +207,35 @@
     roundCount: document.getElementById('roundCount'),
     drawScore: document.getElementById('drawScore'),
     resultPanel: document.getElementById('resultPanel'),
-    outcomeBadge: document.getElementById('outcomeBadge'),
+    duelCopy: document.querySelector('.duel-copy'),
     resultTitle: document.getElementById('resultTitle'),
     resultDetail: document.getElementById('resultDetail'),
+    playerSlot: document.getElementById('playerSlot'),
+    computerSlot: document.getElementById('computerSlot'),
+    playerDisc: document.getElementById('playerDisc'),
+    computerDisc: document.getElementById('computerDisc'),
+    playerGlyph: document.getElementById('playerGlyph'),
+    computerGlyph: document.getElementById('computerGlyph'),
     liveAnnouncer: document.getElementById('liveAnnouncer'),
     choiceButtons: Array.from(document.querySelectorAll('[data-move]')),
     resetBtn: document.getElementById('resetBtn'),
-    themeToggle: document.getElementById('themeToggle'),
+    prefsBtn: document.getElementById('prefsBtn'),
+    prefsPopover: document.getElementById('prefsPopover'),
+    segmented: document.querySelector('.segmented'),
+    themeButtons: Array.from(document.querySelectorAll('[data-theme-choice]')),
     soundToggle: document.getElementById('soundToggle'),
     hapticsToggle: document.getElementById('hapticsToggle'),
     themeMetas: Array.from(document.querySelectorAll('meta[name="theme-color"]')),
   };
 
-  const BADGE_META = Object.freeze({
-    idle: { text: 'Ready', icon: '★' },
-    win: { text: 'Win', icon: '✓' },
-    lose: { text: 'Loss', icon: '✕' },
-    draw: { text: 'Draw', icon: '＝' },
-  });
+  function restartClassAnimation(el, className) {
+    if (!el) return;
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
+  }
 
-  function applyTheme() {
+  function applyTheme(animateKnob = false) {
     if (state.theme === 'light' || state.theme === 'dark') {
       dom.root.setAttribute('data-theme', state.theme);
     } else {
@@ -243,106 +247,100 @@
     const effectiveDark =
       state.theme === 'dark' || (state.theme === 'auto' && prefersDark);
 
-    // Sync browser chrome theme-color when manual theme is chosen
-    if (dom.themeMetas.length > 0) {
-      for (const meta of dom.themeMetas) {
-        if (state.theme === 'auto') {
-          const isDarkMeta = (meta.getAttribute('media') || '').includes('dark');
-          meta.setAttribute('content', isDarkMeta ? '#090d16' : '#eef2f7');
-        } else {
-          meta.setAttribute('content', effectiveDark ? '#090d16' : '#eef2f7');
-        }
+    for (const meta of dom.themeMetas) {
+      if (state.theme === 'auto') {
+        const isDarkMeta = (meta.getAttribute('media') || '').includes('dark');
+        meta.setAttribute('content', isDarkMeta ? '#161513' : '#f7f4ee');
+      } else {
+        meta.setAttribute('content', effectiveDark ? '#161513' : '#f7f4ee');
       }
     }
 
-    if (dom.themeToggle) {
-      const labelMap = {
-        auto: 'Theme: System (activate for Light)',
-        light: 'Theme: Light (activate for Dark)',
-        dark: 'Theme: Dark (activate for System)',
-      };
-      dom.themeToggle.setAttribute('aria-label', labelMap[state.theme]);
-      dom.themeToggle.setAttribute('title', labelMap[state.theme]);
-      dom.themeToggle.dataset.themeState = state.theme;
+    if (dom.segmented) {
+      dom.segmented.dataset.active = state.theme;
+      if (animateKnob) {
+        restartClassAnimation(dom.segmented, 'is-moving');
+      }
+    }
+
+    for (const btn of dom.themeButtons) {
+      const active = btn.dataset.themeChoice === state.theme;
+      btn.setAttribute('aria-pressed', String(active));
     }
   }
 
-  function renderToggles() {
+  function renderPreferences(changedToggle = null) {
     if (dom.soundToggle) {
       dom.soundToggle.setAttribute('aria-pressed', String(state.sound));
-      const label = state.sound ? 'Sound effects: On' : 'Sound effects: Off';
-      dom.soundToggle.setAttribute('aria-label', label);
-      dom.soundToggle.setAttribute('title', label);
+      if (changedToggle === 'sound') {
+        restartClassAnimation(dom.soundToggle, 'is-moving');
+      }
     }
 
     if (dom.hapticsToggle) {
       const supportsVibrate =
         typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-      if (!supportsVibrate) {
-        dom.hapticsToggle.hidden = true;
-      } else {
-        dom.hapticsToggle.hidden = false;
+      dom.hapticsToggle.hidden = !supportsVibrate;
+      if (supportsVibrate) {
         dom.hapticsToggle.setAttribute('aria-pressed', String(state.haptics));
-        const label = state.haptics ? 'Haptic vibration: On' : 'Haptic vibration: Off';
-        dom.hapticsToggle.setAttribute('aria-label', label);
-        dom.hapticsToggle.setAttribute('title', label);
+        if (changedToggle === 'haptics') {
+          restartClassAnimation(dom.hapticsToggle, 'is-moving');
+        }
       }
     }
   }
 
-  function renderScoreboard() {
+  function renderScoreboard(scoredSide = null) {
     dom.playerScore.textContent = String(state.playerPoint);
     dom.computerScore.textContent = String(state.computerPoint);
     dom.streakScore.textContent = String(state.streak);
-    dom.bestStreak.textContent = `Best: ${state.bestStreak}`;
+    dom.bestStreak.textContent = String(state.bestStreak);
     dom.roundCount.textContent = String(state.rounds);
     dom.drawScore.textContent = String(state.draws);
+
+    if (scoredSide === 'player') {
+      restartClassAnimation(dom.playerScore, 'is-pulsing');
+    } else if (scoredSide === 'computer') {
+      restartClassAnimation(dom.computerScore, 'is-pulsing');
+    }
   }
 
-  function renderResult(animate = false) {
+  function renderStage(animate = false) {
     const outcome = state.lastOutcome || 'idle';
     dom.resultPanel.dataset.outcome = outcome;
 
-    const badge = BADGE_META[outcome] || BADGE_META.idle;
-    dom.outcomeBadge.textContent = `${badge.icon} ${badge.text}`;
-    dom.resultTitle.textContent = state.lastMessage;
+    const pMove = state.lastPlayerMove || 'rock';
+    const cMove = state.lastComputerMove || 'scissors';
+    dom.playerGlyph.setAttribute('href', `#glyph-${pMove}`);
+    dom.computerGlyph.setAttribute('href', `#glyph-${cMove}`);
+
+    if (outcome === 'win') {
+      dom.playerSlot.dataset.state = 'winner';
+      dom.computerSlot.dataset.state = 'dimmed';
+    } else if (outcome === 'lose') {
+      dom.playerSlot.dataset.state = 'dimmed';
+      dom.computerSlot.dataset.state = 'winner';
+    } else if (outcome === 'draw') {
+      dom.playerSlot.dataset.state = 'even';
+      dom.computerSlot.dataset.state = 'even';
+    } else {
+      dom.playerSlot.dataset.state = 'idle';
+      dom.computerSlot.dataset.state = 'idle';
+    }
 
     if (state.lastPlayerMove && state.lastComputerMove) {
-      const ruleText = describeRule(
+      dom.resultTitle.textContent = state.lastMessage;
+      dom.resultDetail.textContent = describeMatchup(
         state.lastPlayerMove,
         state.lastComputerMove,
         outcome
       );
-      dom.resultDetail.innerHTML = '';
-
-      const matchup = document.createElement('span');
-      matchup.className = 'matchup-row';
-
-      const pIcon = document.createElement('span');
-      pIcon.setAttribute('role', 'img');
-      pIcon.setAttribute('aria-label', MOVE_LABELS[state.lastPlayerMove]);
-      pIcon.textContent = MOVE_ICONS[state.lastPlayerMove];
-
-      const pText = document.createTextNode(
-        ` You (${MOVE_LABELS[state.lastPlayerMove]}) vs CPU (${MOVE_LABELS[state.lastComputerMove]}) `
-      );
-
-      const cIcon = document.createElement('span');
-      cIcon.setAttribute('role', 'img');
-      cIcon.setAttribute('aria-label', MOVE_LABELS[state.lastComputerMove]);
-      cIcon.textContent = MOVE_ICONS[state.lastComputerMove];
-
-      matchup.append(pIcon, pText, cIcon);
-
-      const ruleSpan = document.createElement('span');
-      ruleSpan.textContent = ` · ${ruleText}`;
-
-      dom.resultDetail.append(matchup, ruleSpan);
+    } else if (state.rounds > 0) {
+      dom.resultTitle.textContent = 'Match in progress';
+      dom.resultDetail.textContent = 'Pick a hand for the next round';
     } else {
-      dom.resultDetail.textContent =
-        state.rounds > 0
-          ? 'Saved score restored. Choose Rock, Paper, or Scissors to continue.'
-          : 'Choose Rock, Paper, or Scissors below to play a round.';
+      dom.resultTitle.textContent = state.lastMessage;
+      dom.resultDetail.textContent = 'First throw starts the tally';
     }
 
     for (const btn of dom.choiceButtons) {
@@ -352,10 +350,9 @@
     }
 
     if (animate) {
-      dom.resultPanel.classList.remove('result-pop');
-      // Force composited animation restart without layout thrashing
-      void dom.resultPanel.offsetWidth;
-      dom.resultPanel.classList.add('result-pop');
+      restartClassAnimation(dom.playerDisc, 'throw-left');
+      restartClassAnimation(dom.computerDisc, 'throw-right');
+      restartClassAnimation(dom.duelCopy, 'is-settling');
     }
   }
 
@@ -368,10 +365,59 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 5. User Actions & Event Listeners (Delegated Click + Keyboard Play)
+   * 5. Trigger-Originating Popover Controller (190ms in / 152ms out)
+   * ------------------------------------------------------------------------ */
+  function isPopoverOpen() {
+    return dom.prefsPopover && !dom.prefsPopover.hidden && dom.prefsPopover.dataset.state === 'open';
+  }
+
+  function openPopover() {
+    if (!dom.prefsPopover || !dom.prefsBtn) return;
+    if (popoverCloseTimer) {
+      window.clearTimeout(popoverCloseTimer);
+      popoverCloseTimer = null;
+    }
+    dom.prefsPopover.hidden = false;
+    dom.prefsBtn.setAttribute('aria-expanded', 'true');
+    window.requestAnimationFrame(() => {
+      dom.prefsPopover.dataset.state = 'open';
+    });
+  }
+
+  function closePopover(restoreFocus = false) {
+    if (!dom.prefsPopover || !dom.prefsBtn || dom.prefsPopover.hidden) return;
+    dom.prefsPopover.dataset.state = 'closing';
+    dom.prefsBtn.setAttribute('aria-expanded', 'false');
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = prefersReduced ? 0 : 155;
+
+    if (popoverCloseTimer) window.clearTimeout(popoverCloseTimer);
+    popoverCloseTimer = window.setTimeout(() => {
+      dom.prefsPopover.hidden = true;
+      popoverCloseTimer = null;
+    }, delay);
+
+    if (restoreFocus) {
+      dom.prefsBtn.focus();
+    }
+  }
+
+  function togglePopover() {
+    if (isPopoverOpen()) {
+      closePopover(false);
+    } else {
+      openPopover();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 6. Gameplay Actions & Delegated Input Listeners
    * ------------------------------------------------------------------------ */
   function handleMove(move) {
     if (!MOVES.includes(move)) return;
+    if (isPopoverOpen()) closePopover(false);
 
     const computerChoice = getComputerChoice();
     const { outcome, message } = playRound(move, computerChoice);
@@ -382,33 +428,38 @@
     state.lastOutcome = outcome;
     state.lastMessage = message;
 
+    let scoredSide = null;
     if (outcome === 'win') {
       state.playerPoint += 1;
       state.streak += 1;
+      scoredSide = 'player';
       if (state.streak > state.bestStreak) {
         state.bestStreak = state.streak;
       }
     } else if (outcome === 'lose') {
       state.computerPoint += 1;
       state.streak = 0;
+      scoredSide = 'computer';
     } else {
       state.draws += 1;
       state.streak = 0;
     }
 
     saveState(state);
-    renderScoreboard();
-    renderResult(true);
+    renderScoreboard(scoredSide);
+    renderStage(true);
     triggerHaptics(outcome, state.haptics);
     triggerSound(outcome, state.sound);
 
-    const ruleSummary = describeRule(move, computerChoice, outcome);
+    const summary = describeMatchup(move, computerChoice, outcome);
     announce(
-      `Round ${state.rounds}: You chose ${MOVE_LABELS[move]}, Computer chose ${MOVE_LABELS[computerChoice]}. ${message} ${ruleSummary} Score: You ${state.playerPoint}, Computer ${state.computerPoint}.`
+      `Round ${state.rounds}: You threw ${MOVE_LABELS[move]}, Computer threw ${MOVE_LABELS[computerChoice]}. ${message}. ${summary}. Score: You ${state.playerPoint}, Computer ${state.computerPoint}.`
     );
   }
 
   function handleReset() {
+    if (isPopoverOpen()) closePopover(false);
+
     state.playerPoint = 0;
     state.computerPoint = 0;
     state.draws = 0;
@@ -417,26 +468,17 @@
     state.lastPlayerMove = null;
     state.lastComputerMove = null;
     state.lastOutcome = 'idle';
-    state.lastMessage = 'New game started — make your move!';
+    state.lastMessage = 'Fresh match';
 
     saveState(state);
     renderScoreboard();
-    renderResult(true);
+    renderStage(false);
+    restartClassAnimation(dom.duelCopy, 'is-settling');
     triggerHaptics('draw', state.haptics);
     triggerSound('draw', state.sound);
-    announce('Scores reset to zero. New game started.');
+    announce('New game started. Scores reset to zero.');
   }
 
-  function cycleTheme() {
-    const order = ['auto', 'light', 'dark'];
-    const nextIdx = (order.indexOf(state.theme) + 1) % order.length;
-    state.theme = order[nextIdx];
-    saveState(state);
-    applyTheme();
-    announce(`Theme set to ${state.theme}.`);
-  }
-
-  // Event delegation for all interactive buttons
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
@@ -452,34 +494,57 @@
       return;
     }
 
-    if (target.closest('#themeToggle')) {
-      cycleTheme();
+    if (target.closest('#prefsBtn')) {
+      togglePopover();
+      return;
+    }
+
+    const themeBtn = target.closest('[data-theme-choice]');
+    if (themeBtn) {
+      const nextTheme = themeBtn.getAttribute('data-theme-choice');
+      if (nextTheme && nextTheme !== state.theme) {
+        state.theme = nextTheme;
+        saveState(state);
+        applyTheme(true);
+        announce(`Theme set to ${nextTheme}.`);
+      }
       return;
     }
 
     if (target.closest('#soundToggle')) {
       state.sound = !state.sound;
       saveState(state);
-      renderToggles();
+      renderPreferences('sound');
       if (state.sound) triggerSound('win', true);
-      announce(`Sound effects ${state.sound ? 'enabled' : 'muted'}.`);
+      announce(`Sound ${state.sound ? 'on' : 'off'}.`);
       return;
     }
 
     if (target.closest('#hapticsToggle')) {
       state.haptics = !state.haptics;
       saveState(state);
-      renderToggles();
+      renderPreferences('haptics');
       if (state.haptics) triggerHaptics('draw', true);
-      announce(`Haptic feedback ${state.haptics ? 'enabled' : 'disabled'}.`);
+      announce(`Vibration ${state.haptics ? 'on' : 'off'}.`);
+      return;
+    }
+
+    if (isPopoverOpen() && !target.closest('#prefsPopover')) {
+      closePopover(false);
     }
   });
 
-  // Keyboard shortcuts: R = Rock, P = Paper, S = Scissors, N = New Game / Reset
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) {
       return;
     }
+
+    if (event.key === 'Escape' && isPopoverOpen()) {
+      event.preventDefault();
+      closePopover(true);
+      return;
+    }
+
     const active = document.activeElement;
     if (
       active &&
@@ -510,22 +575,22 @@
   if (window.matchMedia) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', applyTheme);
+      mq.addEventListener('change', () => applyTheme(false));
     }
   }
 
   /* ------------------------------------------------------------------------
-   * 6. Initial Render & Feature-Detected Service Worker Registration
+   * 7. Boot & Offline Service Worker Registration
    * ------------------------------------------------------------------------ */
-  applyTheme();
-  renderToggles();
+  applyTheme(false);
+  renderPreferences();
   renderScoreboard();
-  renderResult(false);
+  renderStage(false);
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {
-        // Silent fallback if service workers are restricted by browser settings
+        // Silent fallback when service workers are blocked
       });
     });
   }

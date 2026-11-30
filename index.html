@@ -3,151 +3,207 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Rock Paper Scissors — Classic Arcade Web Game</title>
-  <meta name="description" content="Play Luke's Rock Paper Scissors web game on phones, tablets, laptops, and desktops with touch, mouse, or keyboard. Accessible, offline-ready, with score and streak tracking.">
+  <title>Rock Paper Scissors</title>
+  <meta name="description" content="Play Rock Paper Scissors on phones, tablets, laptops, and desktops with touch, mouse, or keyboard. Offline-ready with saved match scores and streaks.">
 
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f7">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090d16">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ee">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513">
 
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
   <link rel="manifest" href="manifest.webmanifest">
 
-  <!-- Open Graph / Social Sharing -->
+  <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Rock Paper Scissors — Classic Arcade Web Game">
-  <meta property="og:description" content="Fast, accessible Rock Paper Scissors web game for touch, mouse, and keyboard — playable offline.">
+  <meta property="og:title" content="Rock Paper Scissors">
+  <meta property="og:description" content="Head-to-head Rock Paper Scissors match table for touch, mouse, and keyboard — playable offline.">
   <meta property="og:url" content="https://lcarlxx.github.io/Rock-Paper-Scissors/">
   <meta property="og:image" content="https://lcarlxx.github.io/Rock-Paper-Scissors/icons/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Rock Paper Scissors Arcade Web Game preview card">
+  <meta property="og:image:alt" content="Rock Paper Scissors match table showing player versus computer scores">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Rock Paper Scissors — Classic Arcade Web Game">
-  <meta name="twitter:description" content="Fast, accessible Rock Paper Scissors web game for touch, mouse, and keyboard — playable offline.">
+  <meta name="twitter:title" content="Rock Paper Scissors">
+  <meta name="twitter:description" content="Head-to-head Rock Paper Scissors match table for touch, mouse, and keyboard — playable offline.">
   <meta name="twitter:image" content="https://lcarlxx.github.io/Rock-Paper-Scissors/icons/og-card.png">
-  <meta name="twitter:image:alt" content="Rock Paper Scissors Arcade Web Game preview card">
+  <meta name="twitter:image:alt" content="Rock Paper Scissors match table showing player versus computer scores">
 
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
+  <!-- Shared 1.5px-stroke icon definitions for crisp optical consistency -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <!-- Faceted tabletop stone -->
+      <symbol id="glyph-rock" viewBox="0 0 24 24">
+        <path d="M7.5 4.75h8.25l4.5 5.5-2.75 8.5H6.25l-2.5-7.25z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M7.5 4.75l3.25 6.75 9.5-1.25M10.75 11.5l-4.5 7.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <!-- Folded sheet of paper -->
+      <symbol id="glyph-paper" viewBox="0 0 24 24">
+        <path d="M6.5 3.75h7.75l4.25 4.25v12.25H6.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M14.25 3.75V8h4.25M9.5 12h6M9.5 15.5h4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <!-- Crossed shears -->
+      <symbol id="glyph-scissors" viewBox="0 0 24 24">
+        <circle cx="7.5" cy="17.25" r="2.75" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+        <circle cx="16.5" cy="17.25" r="2.75" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+        <path d="M9.5 15.25L18.25 4.75M14.5 15.25L5.75 4.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+    </defs>
+  </svg>
+
   <div class="app-shell">
     <header class="site-header">
-      <div class="brand">
-        <p class="eyebrow">Luke's Arcade</p>
-        <h1 class="site-title">Rock Paper Scissors</h1>
-      </div>
+      <h1 class="site-title">Rock Paper Scissors</h1>
 
-      <div class="toolbar" role="group" aria-label="Game preferences">
-        <button
-          type="button"
-          id="themeToggle"
-          class="icon-btn"
-          aria-label="Theme: System (activate for Light)"
-          title="Theme: System (activate for Light)"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
-          </svg>
+      <div class="header-actions">
+        <button type="button" class="reset-btn" id="resetBtn">
+          <span>New game</span>
+          <kbd class="kbd-hint" aria-hidden="true">N</kbd>
         </button>
 
-        <button
-          type="button"
-          id="soundToggle"
-          class="icon-btn"
-          aria-pressed="false"
-          aria-label="Sound effects: Off"
-          title="Sound effects: Off"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-        </button>
+        <div class="prefs-anchor">
+          <button
+            type="button"
+            id="prefsBtn"
+            class="prefs-trigger"
+            aria-label="Preferences"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="prefsPopover"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+              <circle cx="9" cy="7" r="2.5" fill="var(--surface-card)"></circle>
+              <circle cx="15" cy="17" r="2.5" fill="var(--surface-card)"></circle>
+            </svg>
+          </button>
 
-        <button
-          type="button"
-          id="hapticsToggle"
-          class="icon-btn"
-          aria-pressed="true"
-          aria-label="Haptic vibration: On"
-          title="Haptic vibration: On"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="7" y="4" width="10" height="16" rx="2"></rect>
-            <path d="M3 8v8"></path>
-            <path d="M21 8v8"></path>
-          </svg>
-        </button>
+          <div
+            id="prefsPopover"
+            class="prefs-popover"
+            role="dialog"
+            aria-label="Preferences"
+            hidden
+          >
+            <div class="pref-row" style="--row-index: 0">
+              <span class="pref-label" id="themeGroupLabel">Theme</span>
+              <div class="segmented" role="group" aria-labelledby="themeGroupLabel" data-active="auto">
+                <span class="segmented-thumb" aria-hidden="true"></span>
+                <button type="button" class="seg-btn" data-theme-choice="auto" aria-pressed="true">Auto</button>
+                <button type="button" class="seg-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+                <button type="button" class="seg-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="soundToggle"
+              class="pref-row pref-switch-row"
+              style="--row-index: 1"
+              aria-pressed="false"
+            >
+              <span class="pref-label">Sound</span>
+              <span class="switch-track" aria-hidden="true">
+                <span class="switch-thumb"></span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              id="hapticsToggle"
+              class="pref-row pref-switch-row"
+              style="--row-index: 2"
+              aria-pressed="true"
+            >
+              <span class="pref-label">Vibration</span>
+              <span class="switch-track" aria-hidden="true">
+                <span class="switch-thumb"></span>
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
-    <main class="game-card" id="mainContent">
-      <section class="scoreboard" id="scoreboard" aria-labelledby="scoreboardHeading">
-        <h2 id="scoreboardHeading" class="sr-only">Scoreboard</h2>
+    <main class="match-layout" id="mainContent">
+      <section class="arena-stage" aria-labelledby="scoreboardHeading">
+        <h2 id="scoreboardHeading" class="sr-only">Match Stage and Score</h2>
 
-        <div class="score-tile">
-          <span class="score-label">You</span>
-          <span class="score-value" id="playerScore">0</span>
-          <span class="score-sub">Player</span>
+        <div class="scoreboard" id="scoreboard">
+          <div class="score-side score-side--player">
+            <span class="score-name">You</span>
+            <span class="score-figure" id="playerScore">0</span>
+          </div>
+
+          <div class="match-center-meta">
+            <span class="meta-pill">Round <span id="roundCount">0</span></span>
+          </div>
+
+          <div class="score-side score-side--computer">
+            <span class="score-name">Computer</span>
+            <span class="score-figure" id="computerScore">0</span>
+          </div>
         </div>
 
-        <div class="score-tile">
-          <span class="score-label">Streak</span>
-          <span class="score-value" id="streakScore">0</span>
-          <span class="score-sub" id="bestStreak">Best: 0</span>
-        </div>
+        <div class="duel-stage" id="resultPanel" data-outcome="idle">
+          <div class="duel-tokens" aria-hidden="true">
+            <div class="token-slot" id="playerSlot" data-side="player">
+              <div class="token-disc" id="playerDisc">
+                <svg class="token-svg" width="32" height="32">
+                  <use id="playerGlyph" href="#glyph-rock"></use>
+                </svg>
+              </div>
+            </div>
 
-        <div class="score-tile">
-          <span class="score-label">Computer</span>
-          <span class="score-value" id="computerScore">0</span>
-          <span class="score-sub">CPU</span>
+            <span class="duel-vs">vs</span>
+
+            <div class="token-slot" id="computerSlot" data-side="computer">
+              <div class="token-disc" id="computerDisc">
+                <svg class="token-svg" width="32" height="32">
+                  <use id="computerGlyph" href="#glyph-scissors"></use>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="duel-copy">
+            <p class="result-title" id="resultTitle">Pick a hand to begin</p>
+            <p class="result-detail" id="resultDetail">First throw starts the tally</p>
+          </div>
         </div>
       </section>
 
-      <section class="result-panel" id="resultPanel" data-outcome="idle" aria-labelledby="resultHeading">
-        <h2 id="resultHeading" class="sr-only">Round Result</h2>
-        <div class="result-header">
-          <span class="outcome-badge" id="outcomeBadge">★ Ready</span>
-          <p class="result-title" id="resultTitle">Pick a move to start playing!</p>
-        </div>
-        <p class="result-detail" id="resultDetail">Choose Rock, Paper, or Scissors below to play a round.</p>
-      </section>
-
-      <section class="choices-section" aria-labelledby="choicesHeading">
-        <h2 id="choicesHeading" class="section-prompt">Choose your move</h2>
-
-        <div class="choices-grid" role="group" aria-label="Player move choices">
+      <section class="throw-dock" aria-label="Throw controls">
+        <div class="throw-tray" role="group" aria-label="Select Rock, Paper, or Scissors">
           <button type="button" class="choice-btn" data-move="rock" aria-pressed="false">
-            <svg class="choice-icon" width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 28c0-9 6-16 14-16 7 0 13 5 14 12 3 1 5 4 5 8 0 5-4 9-9 9H16c-4 0-7-3-7-7v-6z" fill="currentColor" fill-opacity="0.16"></path>
-              <path d="M12 28c0-9 6-16 14-16 7 0 13 5 14 12 3 1 5 4 5 8 0 5-4 9-9 9H16c-4 0-7-3-7-7v-6z"></path>
-              <path d="M19 23l5-3M27 29l6-2"></path>
+            <span class="choice-dot" aria-hidden="true"></span>
+            <svg class="choice-icon" width="28" height="28" aria-hidden="true">
+              <use href="#glyph-rock"></use>
             </svg>
             <span class="choice-label">Rock</span>
             <kbd class="kbd-hint" aria-hidden="true">R</kbd>
           </button>
 
           <button type="button" class="choice-btn" data-move="paper" aria-pressed="false">
-            <svg class="choice-icon" width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="11" y="7" width="26" height="34" rx="4" fill="currentColor" fill-opacity="0.16"></rect>
-              <path d="M17 16h14M17 24h14M17 32h9"></path>
+            <span class="choice-dot" aria-hidden="true"></span>
+            <svg class="choice-icon" width="28" height="28" aria-hidden="true">
+              <use href="#glyph-paper"></use>
             </svg>
             <span class="choice-label">Paper</span>
             <kbd class="kbd-hint" aria-hidden="true">P</kbd>
           </button>
 
           <button type="button" class="choice-btn" data-move="scissors" aria-pressed="false">
-            <svg class="choice-icon" width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="16" cy="34" r="6" fill="currentColor" fill-opacity="0.16"></circle>
-              <circle cx="32" cy="34" r="6" fill="currentColor" fill-opacity="0.16"></circle>
-              <path d="M20 29L35 10M28 29L13 10"></path>
+            <span class="choice-dot" aria-hidden="true"></span>
+            <svg class="choice-icon" width="28" height="28" aria-hidden="true">
+              <use href="#glyph-scissors"></use>
             </svg>
             <span class="choice-label">Scissors</span>
             <kbd class="kbd-hint" aria-hidden="true">S</kbd>
@@ -155,24 +211,16 @@
         </div>
       </section>
 
-      <div class="actions-bar">
-        <p class="meta-stats">
-          <span>Rounds: <strong id="roundCount">0</strong></span>
-          <span>Draws: <strong id="drawScore">0</strong></span>
-        </p>
-
-        <button type="button" class="reset-btn" id="resetBtn">
-          <span>Reset score</span>
-          <kbd class="kbd-hint" aria-hidden="true">N</kbd>
-        </button>
-      </div>
-
       <div id="liveAnnouncer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     </main>
-  </div>
 
-  <footer class="site-footer">
-    <p>Luke's Rock Paper Scissors · Made in plain HTML, CSS &amp; JS</p>
-  </footer>
+    <footer class="site-footer" aria-label="Match statistics">
+      <span>Streak <strong id="streakScore">0</strong></span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Best <strong id="bestStreak">0</strong></span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>Draws <strong id="drawScore">0</strong></span>
+    </footer>
+  </div>
 </body>
 </html>

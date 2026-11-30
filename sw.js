@@ -1,7 +1,7 @@
 /* ==========================================================================
    Rock Paper Scissors — Versioned Offline App-Shell Service Worker
    ========================================================================== */
-const CACHE_NAME = 'rps-arcade-shell-v1';
+const CACHE_NAME = 'rps-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
