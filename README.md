@@ -20,8 +20,7 @@ A responsive **Rock Paper Scissors** web game built with **plain HTML, CSS, and 
 
 ## Features
 
-- **Responsive Across Viewports:** Mobile-first CSS Grid and Flexbox layout on a 4px spacing scale with fluid `clamp()` sizing, safe-area inset padding (`env(safe-area-inset-*)`), dynamic viewport height (`100dvh` with `100vh` fallback), container queries (`@container`), and a two-column horizontal split for short landscape viewports (`max-height: 500px`).
-- **Touch, Mouse & Keyboard Controls:**
+- **Touch, Mouse & Keyboard Conrols:**
   - **Touch & Pointer:** `>= 48Ã—48px` hit targets, `touch-action: manipulation`, `0.97` tactile press feedback, and hover states guarded behind `@media (hover: hover) and (pointer: fine)`.
   - **Keyboard Shortcuts:** Press `R` (Rock), `P` (Paper), `S` (Scissors) to play a round, `N` to start a new game, `Escape` to dismiss preferences, or `Tab` + `Enter` / `Space` on any control. Keycap hints appear only on fine-pointer devices.
 - **Accessibility & Themes:**
